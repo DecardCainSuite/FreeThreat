@@ -1,0 +1,142 @@
+-- Free Threat - the meter window: one bar per player (class colour; yours outlined), the pull line in orange, a
+-- warning (sound + red title) when your threat reaches the chosen share of the pull line. Refreshed on the game's
+-- threat events, at most 5 times a second. Movable by its title (unless locked).
+
+local ADDON, ns = ...
+local UI = LibStub("LibFreeUI-1.0")
+local C = UI.C
+
+local win, rows = nil, {}
+local dirty, acc = false, 0
+local warned = false
+local test = false
+
+local SAMPLE = {
+    { name = "Megas Magisos", class = "WARRIOR", raw = 12400, tanking = true },
+    { name = "Decard", class = "ROGUE", raw = 10300, own = true, scaled = 85 },
+    { name = "Cold", class = "MAGE", raw = 8200 },
+    { name = "Wolf", class = "HUNTER", raw = 3100, isPet = true },
+    { name = "Healbot", class = "PRIEST", raw = 2400 },
+}
+
+local function P() return ns.P() end
+
+local function Row(i)
+    if rows[i] then return rows[i] end
+    local r = CreateFrame("Frame", nil, win)
+    r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints(); r.bg:SetColorTexture(1, 1, 1, 0.04)
+    r.fill = r:CreateTexture(nil, "BORDER"); r.fill:SetPoint("TOPLEFT"); r.fill:SetPoint("BOTTOMLEFT")
+    r.edge = r:CreateTexture(nil, "ARTWORK"); r.edge:SetPoint("TOPLEFT"); r.edge:SetPoint("BOTTOMLEFT"); r.edge:SetWidth(2)
+    r.name = r:CreateFontString(nil, "OVERLAY"); UI.SetFont(r.name, 12, "OUTLINE"); r.name:SetPoint("LEFT", 6, 0); r.name:SetJustifyH("LEFT")
+    r.value = r:CreateFontString(nil, "OVERLAY"); UI.SetFont(r.value, 12, "OUTLINE"); r.value:SetPoint("RIGHT", -6, 0); r.value:SetJustifyH("RIGHT")
+    r.name:SetPoint("RIGHT", r.value, "LEFT", -6, 0); r.name:SetWordWrap(false)
+    rows[i] = r
+    return r
+end
+
+local function Paint(list, me, mobName)
+    local p = P()
+    local n = math.min(#list, tonumber(p.rows) or 8)
+    local rh = tonumber(p.rowHeight) or 18
+    local w = tonumber(p.width) or 240
+    win:SetSize(w, 24 + math.max(1, n) * (rh + 1) + 4)
+    win.title:SetText(mobName and ("Threat  |cff9a9fb0" .. mobName .. "|r") or "Threat")
+    local top = list[1] and list[1].raw or 1
+    for i = 1, n do
+        local e, r = list[i], Row(i)
+        r:SetSize(w - 8, rh); r:ClearAllPoints(); r:SetPoint("TOPLEFT", 4, -24 - (i - 1) * (rh + 1))
+        local frac = top > 0 and math.min(1, e.raw / top) or 0
+        r.fill:SetWidth(math.max(1, (w - 8) * frac))
+        if e.pull then
+            r.fill:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 0.35); r.edge:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 1)
+            r.name:SetText("|cffff8a3dPull aggro|r")
+        else
+            local c = e.class and RAID_CLASS_COLORS[e.class] or { r = 0.6, g = 0.6, b = 0.6 }
+            r.fill:SetColorTexture(c.r, c.g, c.b, e.isPet and 0.35 or 0.6)
+            r.edge:SetColorTexture(1, 1, 1, e.own and 0.9 or 0)
+            local nm = (e.name or "?"):match("^([^%-]+)") or e.name
+            r.name:SetText((e.tanking and "|cffffd25a» |r" or "") .. nm .. (e.isPet and " |cff9a9fb0(pet)|r" or ""))
+        end
+        r.value:SetText((e.pct and string.format("%d%%", math.floor(e.pct + 0.5)) or "") .. "  |cff9a9fb0" .. ns.Short(e.raw) .. "|r")
+        r:Show()
+    end
+    for i = n + 1, #rows do rows[i]:Hide() end
+    -- warning
+    local over = me and not me.tanking and me.scaled and me.scaled >= (tonumber(p.warnAt) or 90)
+    if over and p.warn then
+        win.title:SetTextColor(1, 0.42, 0.38)
+        if not warned and p.warnSound and PlaySound and SOUNDKIT then pcall(PlaySound, SOUNDKIT.RAID_WARNING or 8959, "Master") end
+        warned = true
+    else
+        win.title:SetTextColor(unpack(C.text))
+        if not me or (me.scaled or 0) < (tonumber(p.warnAt) or 90) - 10 then warned = false end
+    end
+end
+
+local function ShouldShow()
+    local s = P().show
+    if test then return true end
+    if s == "NEVER" then return false end
+    if s == "GROUP" and not IsInGroup() then return false end
+    return true
+end
+
+local function Update()
+    if not win then return end
+    if test then
+        local list, me = ns.Build(ns.Copy(SAMPLE), P().pullLine)
+        Paint(list, me, "Defias Thug (test)"); win:Show(); return
+    end
+    if not ShouldShow() then win:Hide() return end
+    local list, me, mob = ns.Collect()
+    if (not list or #list == 0) and P().hideEmpty and not win.unlocked then win:Hide() return end
+    Paint(list or {}, me, mob)
+    win:Show()
+end
+ns.UpdateMeter = Update
+
+function ns.ToggleTest() test = not test; Update(); ns.Print(test and "test rows on (/fthreat test again to stop)." or "test rows off.") end
+function ns.ToggleUnlock()
+    P().locked = not P().locked
+    win.unlocked = not P().locked
+    ns.Print(P().locked and "meter locked." or "drag the meter by its title; /fthreat unlock again to lock it.")
+    Update()
+end
+
+local function Place()
+    local p = P()
+    win:ClearAllPoints()
+    win:SetPoint("CENTER", UIParent, "CENTER", p.pos and p.pos.x or 0, p.pos and p.pos.y or 0)
+end
+
+ns.Module("meter", function()
+    win = CreateFrame("Frame", "FreeThreatMeter", UIParent)
+    win:SetFrameStrata("MEDIUM"); win:SetClampedToScreen(true); win:SetMovable(true); win:EnableMouse(true)
+    local bg = win:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(); bg:SetColorTexture(C.bg[1], C.bg[2], C.bg[3], 0.85)
+    local top = win:CreateTexture(nil, "BORDER"); top:SetHeight(2); top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT"); top:SetColorTexture(unpack(C.accent))
+    win.title = win:CreateFontString(nil, "OVERLAY"); UI.SetFont(win.title, 12); win.title:SetPoint("TOPLEFT", 6, -6); win.title:SetPoint("RIGHT", -6, 0)
+    win.title:SetJustifyH("LEFT"); win.title:SetWordWrap(false)
+    win:RegisterForDrag("LeftButton")
+    win:SetScript("OnDragStart", function(self) if not P().locked then self:StartMoving() end end)
+    win:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        local cx, cy = self:GetCenter(); local ux, uy = UIParent:GetCenter()
+        P().pos = { x = math.floor(cx - ux + 0.5), y = math.floor(cy - uy + 0.5) }
+        Place()
+    end)
+    win.unlocked = not P().locked
+    win:Hide()
+    Place()
+    for _, e in ipairs({ "UNIT_THREAT_LIST_UPDATE", "UNIT_THREAT_SITUATION_UPDATE", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED",
+                         "GROUP_ROSTER_UPDATE", "UNIT_PET", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }) do
+        ns.On(e, function() dirty = true end)
+    end
+    local driver = CreateFrame("Frame")
+    driver:SetScript("OnUpdate", function(_, el)
+        acc = acc + el
+        if acc < 0.2 then return end
+        acc = 0
+        if dirty or (win:IsShown() and InCombatLockdown()) then dirty = false; ns.Safe("meter", Update) end
+    end)
+    ns.OnSetting(function() Place(); win.unlocked = not P().locked; Update() end)
+end)

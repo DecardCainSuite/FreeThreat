@@ -1,0 +1,10 @@
+## Free Threat 0.1.0
+
+First version.
+
+- A small threat meter: one bar per group member (class colour, pets dimmed, your row outlined, » on whoever holds aggro) with their share of the tank's threat.
+- **Pull aggro line** in orange: where you take aggro (the game's melee and ranged rules included).
+- **Warning** (red title and a sound) when your threat reaches 90% of that line (your choice), not while you tank.
+- Follows your target or your focus; with a friendly target (a healer on the tank) it shows the mob your target fights.
+- Shown in a group (or always, or never); hidden when there is nothing to show. `/fthreat test` shows sample rows to place it; drag it by its title, lock it in the options.
+- Options in Free Hub (or `/fthreat`), per-character profiles.

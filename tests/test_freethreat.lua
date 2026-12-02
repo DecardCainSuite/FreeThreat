@@ -1,0 +1,39 @@
+local ns = NS
+local pass, fail = 0, 0
+local function eq(n, g, w) if g == w then pass = pass + 1 else fail = fail + 1; io.write("FAIL " .. n .. "\n   got:  " .. tostring(g) .. "\n   want: " .. tostring(w) .. "\n") end end
+UnitExists = function(u) return u == "target" or u == "player" or u == "party1" end
+UnitCanAttack = function(_, u) return u == "target" end
+THREAT = { player = { false, 2, 80, 70, 8000 }, party1 = { true, 3, 100, 255, 10000 } }
+UnitDetailedThreatSituation = function(u) local t = THREAT[u]; if t then return unpack(t) end end
+UnitName = function(u) return ({ player = "Decard", party1 = "Megas Magisos", target = "Defias Thug" })[u] end
+UnitClass = function(u) return "x", u == "party1" and "WARRIOR" or "ROGUE" end
+UnitIsUnit = function(a, b) return a == b end
+IsInRaid = function() return false end
+GetNumSubgroupMembers = function() return 1 end
+IsInGroup = function() return true end
+
+FIRE("ADDON_LOADED", "FreeThreat"); FIRE("PLAYER_LOGIN")
+eq("no init error", #(FreeThreatDB.errors or {}), 0)
+for _, e in ipairs(FreeThreatDB.errors or {}) do io.write("  init error: " .. e.where .. ": " .. e.msg .. "\n") end
+local list, me, mob = ns.Collect()
+eq("mob", mob, "Defias Thug")
+eq("rows with pull", #list, 3)
+eq("tank first", list[1].name, "Megas Magisos"); eq("tank 100", list[1].pct, 100)
+eq("pull line second", list[2].pull, true); eq("pull raw", list[2].raw, 10000)
+eq("me", me and me.name, "Decard"); eq("my pct", list[3].pct, 80)
+-- healer: friendly target -> its target
+UnitCanAttack = function(_, u) return u == "targettarget" end
+UnitExists = function(u) return u == "target" or u == "targettarget" or u == "player" end
+eq("mob through target", ns.Mob("target"), "targettarget")
+-- secret threat value skipped
+UnitCanAttack = function(_, u) return u == "target" end
+UnitExists = function(u) return u == "target" or u == "player" or u == "party1" end
+THREAT.player = { false, 2, SECRET, 70, 8000 }
+local l2 = ns.Collect()
+eq("secret skipped", #l2, 1)
+eq("short", ns.Short(12400), "12.4k")
+ns.ToggleTest()
+eq("test shows", FreeThreatMeter._shown, true)
+eq("no runtime error", #(FreeThreatDB.errors or {}), 0)
+for _, e in ipairs(FreeThreatDB.errors or {}) do io.write("  error: " .. e.where .. ": " .. e.msg .. "\n") end
+io.write(string.format("%d passed, %d failed\n", pass, fail))
