@@ -1,3 +1,8 @@
+## Free Threat 0.3.0 (in progress, not published)
+
+- Options: the Rows, Width and Row height sliders now follow the number you type, and the value is kept when you leave the box (no need to press Enter).
+- Characters are saved with their realm again (a first login could save them as "Name - ").
+
 ## Free Threat 0.2.0
 
 - **Move mode** (`/fthreat move` or the button in the options): a grid, snapping (Shift = free), arrow keys to nudge. It also opens with the game's Edit Mode. Shared by every Free addon, works without Free Hub.
