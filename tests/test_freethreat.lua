@@ -37,3 +37,9 @@ eq("test shows", FreeThreatMeter._shown, true)
 eq("no runtime error", #(FreeThreatDB.errors or {}), 0)
 for _, e in ipairs(FreeThreatDB.errors or {}) do io.write("  error: " .. e.where .. ": " .. e.msg .. "\n") end
 io.write(string.format("%d passed, %d failed\n", pass, fail))
+pass, fail = 0, 0
+eq("tps", ns.TPS({ { 0, 0 }, { 2, 1000 }, { 4, 2000 } }, 4, 5), 500)
+eq("tps too short", ns.TPS({ { 0, 0 } }, 1, 5), nil)
+local s = ns.Second({ { name = "Me", tanking = true, raw = 100 }, { pull = true, raw = 90 }, { name = "B", raw = 80, pct = 80 } })
+eq("second", s and s.name, "B")
+io.write(string.format("0.2: %d passed, %d failed\n", pass, fail))

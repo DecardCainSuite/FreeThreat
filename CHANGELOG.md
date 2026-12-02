@@ -1,3 +1,8 @@
+## Free Threat 0.2.0
+
+- **Tank mode**: while you hold aggro, the title shows how close the second is ("2nd 85%").
+- **Threat per second**: yours, in the title, over the last 5 seconds.
+
 ## Free Threat 0.1.0
 
 First version.

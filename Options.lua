@@ -5,7 +5,7 @@ local UI = LibStub("LibFreeUI-1.0")
 local MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 
 local kit = UI:New({ name = "FreeThreatOptions", title = "Free Threat", sub = "Threat meter", addon = ADDON,
-                     icon = MEDIA .. "icon", circle = MEDIA .. "circle", shadow = MEDIA .. "shadow", w = 860, h = 560 })
+                     icon = MEDIA .. "icon", circle = MEDIA .. "circle", shadow = MEDIA .. "shadow", w = 860, h = 640 })
 kit.o.tabs = { { "main", "Meter" }, { "profiles", "Profiles" } }
 
 local function P() return ns.P() end
@@ -34,6 +34,8 @@ local function Build()
     kit:SliderRow(p, "Width", RX, kit:Y(2), COLW, Get("width"), function(v) P().width = math.floor(v); ns.Changed() end, { lo = 150, hi = 400, step = 10, min = 100, max = 800 })
     kit:SliderRow(p, "Row height", RX, kit:Y(3), COLW, Get("rowHeight"), function(v) P().rowHeight = math.floor(v); ns.Changed() end, { lo = 12, hi = 30, step = 1, min = 10, max = 40 })
     kit:SwitchRow(p, "Locked", RX, kit:Y(4), COLW, Get("locked"), Set("locked"))
+    kit:SwitchRow(p, "Tanking: show the second (\"2nd 85%\")", LX, kit:Y(11), COLW, Get("tankMode"), Set("tankMode"))
+    kit:SwitchRow(p, "My threat per second", LX, kit:Y(12), COLW, Get("tps"), Set("tps"))
     local bTest = kit:Button(p, "Show test rows", 150, false, function() ns.ToggleTest() end)
     bTest:SetPoint("TOPLEFT", RX, kit:Y(5)); kit:Flow(bTest, "TOPLEFT", RX, kit:Y(5))
     kit:Hint(p, "Unlocked: drag the meter by its title. The yellow » marks who holds aggro; your own row is outlined.", RX, kit:Y(6) + 4, COLW)

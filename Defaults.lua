@@ -14,4 +14,6 @@ ns.DEFAULTS = {
     locked = false,
     warn = true, warnAt = 90,      -- warn when your threat reaches this % of the pull line (not while tanking)
     warnSound = true,
+    tankMode = true,         -- while you tank: how close the second is ("2nd 85%")
+    tps = true,              -- your threat per second in the title
 }

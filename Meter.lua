@@ -10,6 +10,23 @@ local win, rows = nil, {}
 local dirty, acc = false, 0
 local warned = false
 local test = false
+local history = {}      -- [unit] = { {t, raw}, ... } for threat per second
+
+-- pure: threat per second from samples { {t, raw}, ... } over the last `window` seconds
+function ns.TPS(samples, now, window)
+    if not samples or #samples < 2 then return nil end
+    local first
+    for _, s in ipairs(samples) do if now - s[1] <= window then first = s; break end end
+    local last = samples[#samples]
+    if not first or last[1] - first[1] < 0.5 then return nil end
+    return math.max(0, (last[2] - first[2]) / (last[1] - first[1]))
+end
+-- pure: as the tank, the second highest (not the pull line) and its share of your threat
+function ns.Second(list)
+    for _, e in ipairs(list) do
+        if not e.pull and not e.tanking then return e end
+    end
+end
 
 local SAMPLE = {
     { name = "Megas Magisos", class = "WARRIOR", raw = 12400, tanking = true },
@@ -40,7 +57,21 @@ local function Paint(list, me, mobName)
     local rh = tonumber(p.rowHeight) or 18
     local w = tonumber(p.width) or 240
     win:SetSize(w, 24 + math.max(1, n) * (rh + 1) + 4)
-    win.title:SetText(mobName and ("Threat  |cff9a9fb0" .. mobName .. "|r") or "Threat")
+    local extra = ""
+    if me and P().tps then
+        local now = GetTime()
+        local h = history[me.unit or "player"] or {}
+        history[me.unit or "player"] = h
+        if not h[#h] or h[#h][2] ~= me.raw then h[#h + 1] = { now, me.raw } end
+        while #h > 40 do table.remove(h, 1) end
+        local tps = ns.TPS(h, now, 5)
+        if tps then extra = extra .. "  |cff9a9fb0" .. ns.Short(tps) .. "/s|r" end
+    end
+    if me and me.tanking and P().tankMode then
+        local s = ns.Second(list)
+        if s and s.pct then extra = extra .. "  |cffffd25a2nd " .. math.floor(s.pct + 0.5) .. "%|r" end
+    end
+    win.title:SetText((mobName and ("Threat  |cff9a9fb0" .. mobName .. "|r") or "Threat") .. extra)
     local top = list[1] and list[1].raw or 1
     for i = 1, n do
         local e, r = list[i], Row(i)
@@ -88,6 +119,7 @@ local function Update()
         Paint(list, me, "Defias Thug (test)"); win:Show(); return
     end
     if not ShouldShow() then win:Hide() return end
+    if not InCombatLockdown() then wipe(history) end
     local list, me, mob = ns.Collect()
     if (not list or #list == 0) and P().hideEmpty and not win.unlocked then win:Hide() return end
     Paint(list or {}, me, mob)
