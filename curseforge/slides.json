@@ -1,0 +1,10 @@
+{ "addon": "FreeThreat", "name": "Free Threat", "prefix": "fthreat", "slides": [
+  { "text": "Know who the mob will hit next.",
+    "bullets": ["Everyone's threat on your target", "The **pull aggro** line", "A warning before you pull"],
+    "shots": [ { "id": "hero", "what": "The meter during a dungeon pull", "tag": "In a dungeon" } ] },
+  { "title": "The line you must not cross", "text": "The orange line is where you take aggro, with the game's own melee and ranged rules.",
+    "bullets": ["Red title and a sound at 90% of it (your choice)", "Not while you tank", "Healers see the mob their target fights"],
+    "shots": [ { "id": "warning", "what": "The meter with the red title, your bar close to the orange line", "tag": "Warning" } ] },
+  { "title": "Placed in a second", "text": "`/fthreat test` shows sample rows: drag the meter by its title, then lock it.",
+    "bullets": ["Rows, width and row height", "In a group, always or never"],
+    "shots": [ { "id": "options", "what": "The Free Threat options page with the test rows on screen" } ] } ] }

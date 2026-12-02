@@ -10,7 +10,11 @@
 
 ## Gallery (title — description)
 
-(to make from in-game screenshots)
+1. `images/fthreat_1.png` — **Free Threat** — Know who the mob will hit next.
+2. `images/fthreat_2.png` — **The line you must not cross** — The orange line is where you take aggro, with the game's own melee and ranged rules.
+3. `images/fthreat_3.png` — **Placed in a second** — /fthreat test shows sample rows: drag the meter by its title, then lock it.
+
+The slides have dashed frames waiting for screenshots: see `curseforge/shots/README.md`, then run `python3 curseforge/build_gallery.py` from the repo root.
 
 ---
 
