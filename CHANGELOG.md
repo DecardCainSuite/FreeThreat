@@ -1,5 +1,6 @@
 ## Free Threat 0.2.0
 
+- **Move mode** (`/fthreat move` or the button in the options): a grid, snapping (Shift = free), arrow keys to nudge. It also opens with the game's Edit Mode. Shared by every Free addon, works without Free Hub.
 - **Tank mode**: while you hold aggro, the title shows how close the second is ("2nd 85%").
 - **Threat per second**: yours, in the title, over the last 5 seconds.
 

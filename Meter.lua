@@ -121,7 +121,7 @@ local function Update()
     if not ShouldShow() then win:Hide() return end
     if not InCombatLockdown() then wipe(history) end
     local list, me, mob = ns.Collect()
-    if (not list or #list == 0) and P().hideEmpty and not win.unlocked then win:Hide() return end
+    if (not list or #list == 0) and P().hideEmpty and not win.unlocked and not (Layout and Layout.unlocked) then win:Hide() return end
     Paint(list or {}, me, mob)
     win:Show()
 end
@@ -135,11 +135,15 @@ function ns.ToggleUnlock()
     Update()
 end
 
+local Layout = LibStub and LibStub("LibFreeLayout-1.0", true)
+local DEFAULT_POS = { point = "CENTER", x = 0, y = 0 }
+local function Pos() local p = P().pos; return p and { point = p.point or "CENTER", x = p.x or 0, y = p.y or 0 } or DEFAULT_POS end
 local function Place()
-    local p = P()
+    local pos = Pos()
     win:ClearAllPoints()
-    win:SetPoint("CENTER", UIParent, "CENTER", p.pos and p.pos.x or 0, p.pos and p.pos.y or 0)
+    win:SetPoint(pos.point, UIParent, pos.point, pos.x, pos.y)
 end
+function ns.Move() if Layout then Layout:Toggle(ADDON); dirty = true end end
 
 ns.Module("meter", function()
     win = CreateFrame("Frame", "FreeThreatMeter", UIParent)
@@ -152,13 +156,22 @@ ns.Module("meter", function()
     win:SetScript("OnDragStart", function(self) if not P().locked then self:StartMoving() end end)
     win:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
-        local cx, cy = self:GetCenter(); local ux, uy = UIParent:GetCenter()
-        P().pos = { x = math.floor(cx - ux + 0.5), y = math.floor(cy - uy + 0.5) }
+        local cx, cy = self:GetCenter()
+        if Layout then
+            P().pos = Layout.Normalize(cx, cy, self:GetWidth(), self:GetHeight(), UIParent:GetWidth(), UIParent:GetHeight())
+        else
+            local ux, uy = UIParent:GetCenter()
+            P().pos = { point = "CENTER", x = math.floor(cx - ux + 0.5), y = math.floor(cy - uy + 0.5) }
+        end
         Place()
     end)
     win.unlocked = not P().locked
     win:Hide()
     Place()
+    if Layout then
+        Layout:Register(win, { key = "FreeThreat.meter", addon = ADDON, label = "Free Threat",
+            get = Pos, set = function(pos) P().pos = pos end, default = DEFAULT_POS })
+    end
     for _, e in ipairs({ "UNIT_THREAT_LIST_UPDATE", "UNIT_THREAT_SITUATION_UPDATE", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED",
                          "GROUP_ROSTER_UPDATE", "UNIT_PET", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }) do
         ns.On(e, function() dirty = true end)

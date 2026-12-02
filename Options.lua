@@ -38,7 +38,9 @@ local function Build()
     kit:SwitchRow(p, "My threat per second", LX, kit:Y(12), COLW, Get("tps"), Set("tps"))
     local bTest = kit:Button(p, "Show test rows", 150, false, function() ns.ToggleTest() end)
     bTest:SetPoint("TOPLEFT", RX, kit:Y(5)); kit:Flow(bTest, "TOPLEFT", RX, kit:Y(5))
-    kit:Hint(p, "Unlocked: drag the meter by its title. The yellow » marks who holds aggro; your own row is outlined.", RX, kit:Y(6) + 4, COLW)
+    local bMove = kit:Button(p, "Move (grid)", 130, true, function() ns.Move() end)
+    bMove:SetPoint("TOPLEFT", RX + 160, kit:Y(5)); kit:Flow(bMove, "TOPLEFT", RX + 160, kit:Y(5))
+    kit:Hint(p, "Move: grid, Shift = free, arrow keys = 1 px (Shift 10). Also opens with the game's Edit Mode. Unlocked: drag the meter by its title. The yellow » marks who holds aggro; your own row is outlined.", RX, kit:Y(6) + 4, COLW)
 
     local pp = pages.profiles
     local PM = function() return ns.profiles end

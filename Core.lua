@@ -125,10 +125,11 @@ SlashCmdList.FREETHREAT = function(msg)
         local e = db and db.errors or {}
         if #e == 0 then ns.Print("no error recorded.") return end
         for _, x in ipairs(e) do ns.Print(string.format("%s x%d %s: %s", x.time or "", x.count or 1, x.where, x.msg)) end
+    elseif msg == "move" then if ns.Move then ns.Move() end
     elseif msg == "unlock" then if ns.ToggleUnlock then ns.ToggleUnlock() end
     elseif msg == "test" then if ns.ToggleTest then ns.ToggleTest() end
     elseif msg == "help" or msg == "?" then
-        ns.Print("/fthreat = options · /fthreat unlock (move the meter) · /fthreat test (sample rows) · /fthreat errors")
+        ns.Print("/fthreat = options · /fthreat move (move mode, with grid) · /fthreat unlock (drag by the title) · /fthreat test (sample rows) · /fthreat errors")
     elseif ns.Toggle then ns.Toggle() end
 end
 function FreeThreat_Toggle() if ns.Toggle then ns.Toggle() end end
