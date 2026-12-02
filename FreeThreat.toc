@@ -4,6 +4,7 @@
 ## Category: Combat
 ## Author: DecardCain
 ## Version: 0.2.0
+## X-Curse-Project-ID: 1847096
 ## IconTexture: Interface\AddOns\FreeThreat\Media\icon
 ## OptionalDeps: FreeHub, LibSharedMedia-3.0, SharedMediaAdditionalFonts
 ## SavedVariables: FreeThreatDB
