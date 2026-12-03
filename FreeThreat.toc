@@ -23,5 +23,6 @@ Core.lua
 Data.lua
 Meter.lua
 Skin.lua
+DetailsSkin.lua
 Options.lua
 Minimap.lua

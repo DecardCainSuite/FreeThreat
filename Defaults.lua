@@ -18,4 +18,5 @@ ns.DEFAULTS = {
     tankMode = true,         -- while you tank: how close the second is ("2nd 85%")
     tps = true,              -- your threat per second in the title
     skinMeter = true,        -- the game's damage meter in this meter's look (Skin.lua)
+    skinDetails = true,      -- Details! windows in the same look (DetailsSkin.lua)
 }

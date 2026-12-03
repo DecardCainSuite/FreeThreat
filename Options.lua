@@ -7,7 +7,7 @@ local MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 local kit = UI:New({ name = "FreeThreatOptions", title = "Free Threat", sub = "Threat meter", addon = ADDON,
                      icon = MEDIA .. "icon", circle = MEDIA .. "circle", shadow = MEDIA .. "shadow", w = 780, h = 600,
                      nav = {
-                         { "Meter", { { "show", "What to show" }, { "warning", "Warning" }, { "window", "Window" }, { "damage", "Game's damage meter" } } },
+                         { "Meter", { { "show", "What to show" }, { "warning", "Warning" }, { "window", "Window" }, { "damage", "Damage meters" } } },
                          { false, { { "profiles", "Profiles" } } },
                      } })
 -- kit.o.tabs = { { "main", "Meter" }, { "profiles", "Profiles" } }   -- 0.3: two tabs; 0.4: side list (LibFreeUI 6)
@@ -47,9 +47,10 @@ local function Build()
     c:Hint("Move: grid, Shift = free, arrow keys = 1 px (Shift 10). Also opens with the game's Edit Mode. Unlocked: drag the meter by its title. The yellow » marks who holds aggro; your own row is outlined.")
 
     c = kit:Column(pages.damage)
-    c:Section("The game's damage meter")
+    c:Section("Damage meters")
     c:Switch("In this meter's look", Get("skinMeter"), function(v) Set("skinMeter")(v); if v and ns.SkinGameMeter then ns.SkinGameMeter() end end)
-    c:Hint("Flat dark windows with the orange line, flat bars in class colours. Switched off: the game's look again after /reload.", true)
+    c:Switch("Details! windows too", Get("skinDetails"), function(v) Set("skinDetails")(v); if ns.SkinDetails then ns.SkinDetails() end end)
+    c:Hint("Flat dark windows with the orange line, flat bars in class colours. The game's meter: switched off, its own look again after /reload. Details!: set through its own settings (skin, bars, font), kept in its profile; switched off, choose another skin in Details!.", true)
 
     kit:ProfilesPage(pages.profiles, { mgr = function() return ns.profiles end, title = "Free Threat", switched = function() ns.Changed() end })
 end
