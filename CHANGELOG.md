@@ -1,5 +1,6 @@
 ## Free Threat 0.3.0 (in progress, not published)
 
+- Fixed height option (rows that fit), used by the Free UI layout for a window the size of the chat; Free UI can place the meter in one go (LibFreeLayout 2).
 - Options: the Rows, Width and Row height sliders now follow the number you type, and the value is kept when you leave the box (no need to press Enter).
 - Characters are saved with their realm again (a first login could save them as "Name - ").
 

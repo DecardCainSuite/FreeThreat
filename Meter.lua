@@ -53,10 +53,12 @@ end
 
 local function Paint(list, me, mobName)
     local p = P()
-    local n = math.min(#list, tonumber(p.rows) or 8)
     local rh = tonumber(p.rowHeight) or 18
     local w = tonumber(p.width) or 240
-    win:SetSize(w, 24 + math.max(1, n) * (rh + 1) + 4)
+    local fixed = tonumber(p.height) or 0      -- 0.4: a fixed height (the Free UI layout's square), rows that fit
+    local maxRows = fixed > 0 and ns.RowsFor(fixed, rh) or (tonumber(p.rows) or 8)
+    local n = math.min(#list, maxRows)
+    win:SetSize(w, fixed > 0 and fixed or (24 + math.max(1, n) * (rh + 1) + 4))
     local extra = ""
     if me and P().tps then
         local now = GetTime()
@@ -135,6 +137,9 @@ function ns.ToggleUnlock()
     Update()
 end
 
+-- pure: how many rows fit in a window of height h (title 24, 4 at the bottom)
+function ns.RowsFor(h, rh) return math.max(1, math.floor((h - 28) / (rh + 1))) end
+
 local Layout = LibStub and LibStub("LibFreeLayout-1.0", true)
 local DEFAULT_POS = { point = "CENTER", x = 0, y = 0 }
 local function Pos() local p = P().pos; return p and { point = p.point or "CENTER", x = p.x or 0, y = p.y or 0 } or DEFAULT_POS end
@@ -171,6 +176,19 @@ ns.Module("meter", function()
     if Layout then
         Layout:Register(win, { key = "FreeThreat.meter", addon = ADDON, label = "Free Threat",
             get = Pos, set = function(pos) P().pos = pos end, default = DEFAULT_POS })
+        -- Free UI layout: a profile "Free UI", the meter in its place and size (FT:meter)
+        if Layout.RegisterApplier then
+            Layout:RegisterApplier(ADDON, function(layout)
+                local e = layout and layout["FT:meter"]
+                if not e then return end
+                if ns.profiles then ns.profiles:Set("Free UI", ns.profiles:Current()) end
+                local p = P()
+                p.pos = { point = e.point, x = e.x, y = e.y }
+                p.width, p.height = e.w, e.h
+                p.show = "GROUP"
+                Place(); dirty = true
+            end)
+        end
     end
     for _, e in ipairs({ "UNIT_THREAT_LIST_UPDATE", "UNIT_THREAT_SITUATION_UPDATE", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED",
                          "GROUP_ROSTER_UPDATE", "UNIT_PET", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" }) do

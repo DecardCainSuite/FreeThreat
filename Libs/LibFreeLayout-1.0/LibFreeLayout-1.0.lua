@@ -6,17 +6,21 @@
 --   lib:Unlock(addon)  movers for that addon only;  lib:Unlock()  every registered frame;  lib:Lock()
 --   lib:Export() -> { [key] = pos }            lib:Import(t, zoneWidth)  (out of combat)
 --   lib.Normalize(cx, cy, w, h, W, H) -> pos     lib.ToZone(pos, W, zoneW) -> pos   (pure)
+--   2: whole layouts (Free UI): lib:RegisterApplier(addon, fn) where fn(layout, opts) puts the addon on a
+--      ready-made layout (its own look and the places in layout[key] = { point, x, y, w, h }, in pixels with a
+--      pixel-perfect scale); lib:ApplyLayout(layout, opts) -> done, failed  (out of combat; reload afterwards)
 --
 -- Positions stay in each addon's own profile (get/set), so profiles and standalone use keep working.
 -- Nothing moves in combat: Unlock refuses, and entering combat locks.
 
-local MAJOR, MINOR = "LibFreeLayout-1.0", 1
+local MAJOR, MINOR = "LibFreeLayout-1.0", 2
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
 lib.entries = lib.entries or {}   -- key -> entry (kept across upgrades)
 lib.order = lib.order or {}
 lib.movers = lib.movers or {}
+lib.appliers = lib.appliers or {}  -- addon -> fn(layout, opts)
 lib.grid = 8
 
 -- ------------------------------------------------------------ pure helpers
@@ -86,6 +90,24 @@ function lib:Import(t, zoneW)
         if e and e.set then e.set(lib.ToZone(pos, W, zoneW)); Place(e) end
     end
     return true
+end
+
+-- ------------------------------------------------------------ whole layouts
+function lib:RegisterApplier(addon, fn) lib.appliers[addon] = fn end
+function lib:Appliers()
+    local t = {}
+    for addon in pairs(lib.appliers) do t[#t + 1] = addon end
+    table.sort(t)
+    return t
+end
+function lib:ApplyLayout(layout, opts)
+    if InCombatLockdown and InCombatLockdown() then return {}, { "in combat" } end
+    local done, failed = {}, {}
+    for _, addon in ipairs(lib:Appliers()) do
+        local ok, err = pcall(lib.appliers[addon], layout, opts or {})
+        if ok then done[#done + 1] = addon else failed[#failed + 1] = addon .. ": " .. tostring(err) end
+    end
+    return done, failed
 end
 
 -- ------------------------------------------------------------ movers

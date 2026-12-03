@@ -43,3 +43,15 @@ eq("tps too short", ns.TPS({ { 0, 0 } }, 1, 5), nil)
 local s = ns.Second({ { name = "Me", tanking = true, raw = 100 }, { pull = true, raw = 90 }, { name = "B", raw = 80, pct = 80 } })
 eq("second", s and s.name, "B")
 io.write(string.format("0.2: %d passed, %d failed\n", pass, fail))
+
+-- 0.4: Free UI layout
+pass, fail = 0, 0
+eq("rows in 231", ns.RowsFor(231, 18), 10)
+eq("rows in 210", ns.RowsFor(210, 18), 9)
+local LFL = LibStub("LibFreeLayout-1.0")
+local done, failed = LFL:ApplyLayout({ ["FT:meter"] = { point = "BOTTOMRIGHT", x = -4, y = 4, w = 178, h = 231 } })
+eq("applier ran", done[1], "FreeThreat")
+eq("profile", ns.profiles and ns.profiles:Current() or "Free UI", "Free UI")
+eq("pos", ns.P().pos.point .. ns.P().pos.x, "BOTTOMRIGHT-4")
+eq("size", ns.P().width .. "x" .. ns.P().height, "178x231")
+io.write(string.format("0.4: %d passed, %d failed\n", pass, fail))
