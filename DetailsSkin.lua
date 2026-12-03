@@ -8,6 +8,7 @@
 local ADDON, ns = ...
 local FLAT = "Interface\\Buttons\\WHITE8x8"
 local lines = setmetatable({}, { __mode = "k" })   -- our orange lines (no field written on Details!' frames)
+local backs = setmetatable({}, { __mode = "k" })   -- our backgrounds (title bar + window)
 
 local function On()
     local ok, p = pcall(ns.P)
@@ -36,8 +37,11 @@ local function SkinInstance(inst)
         -- size, font, fixed colour, left text in class colour, right text in class colour, left outline, right outline
         pcall(inst.SetBarTextSettings, inst, 12, "Arial Narrow", nil, false, false, true, true)
     end
-    if inst.SetBackgroundColor then pcall(inst.SetBackgroundColor, inst, 0.070, 0.074, 0.085) end
-    if inst.SetBackgroundAlpha then pcall(inst.SetBackgroundAlpha, inst, 0.85) end
+    -- background: Details!' own one is switched off and ours covers the title bar and the window, in one piece
+    -- (03/12: with Details!' own background the title floated on the game world and the window stayed black)
+    -- if inst.SetBackgroundColor then pcall(inst.SetBackgroundColor, inst, 0.070, 0.074, 0.085) end
+    -- if inst.SetBackgroundAlpha then pcall(inst.SetBackgroundAlpha, inst, 0.85) end
+    if inst.SetBackgroundAlpha then pcall(inst.SetBackgroundAlpha, inst, 0) end
     -- the orange line on top of the title bar (Details!' title sits above its window, about 20 px)
     local f = inst.baseframe
     local line = lines[f]
@@ -48,10 +52,19 @@ local function SkinInstance(inst)
         lines[f] = line
     end
     line:Show()
+    local bg = backs[f]
+    if not bg then
+        bg = f:CreateTexture(nil, "BACKGROUND", nil, -8)
+        bg:SetTexture(FLAT)
+        bg:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 20); bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
+        backs[f] = bg
+    end
+    bg:SetVertexColor(0.070, 0.074, 0.085, 0.85)
+    bg:Show()
 end
 
 function ns.SkinDetails()
-    if not On() then for _, l in pairs(lines) do l:Hide() end return end
+    if not On() then for _, l in pairs(lines) do l:Hide() end for _, b in pairs(backs) do b:Hide() end return end
     local D = _G.Details
     if not (D and D.GetInstance) then return end
     for i = 1, 10 do
