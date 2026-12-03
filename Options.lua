@@ -41,6 +41,9 @@ local function Build()
     local bMove = kit:Button(p, "Move (grid)", 130, true, function() ns.Move() end)
     bMove:SetPoint("TOPLEFT", RX + 160, kit:Y(5)); kit:Flow(bMove, "TOPLEFT", RX + 160, kit:Y(5))
     kit:Hint(p, "Move: grid, Shift = free, arrow keys = 1 px (Shift 10). Also opens with the game's Edit Mode. Unlocked: drag the meter by its title. The yellow » marks who holds aggro; your own row is outlined.", RX, kit:Y(6) + 4, COLW)
+    kit:Caption(p, "The game's damage meter", RX, kit:Y(8))
+    kit:SwitchRow(p, "In this meter's look", RX, kit:Y(9), COLW, Get("skinMeter"), function(v) Set("skinMeter")(v); if v and ns.SkinGameMeter then ns.SkinGameMeter() end end)
+    kit:Hint(p, "Flat dark windows with the orange line, flat bars in class colours. Switched off: the game's look again after /reload.", RX, kit:Y(10) + 4, COLW)
 
     local pp = pages.profiles
     local PM = function() return ns.profiles end

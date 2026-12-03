@@ -55,3 +55,25 @@ eq("profile", ns.profiles and ns.profiles:Current() or "Free UI", "Free UI")
 eq("pos", ns.P().pos.point .. ns.P().pos.x, "BOTTOMRIGHT-4")
 eq("size", ns.P().width .. "x" .. ns.P().height, "178x231")
 io.write(string.format("0.4: %d passed, %d failed\n", pass, fail))
+
+-- 0.3: the game's damage meter in the meter's look
+do
+    local ok0, bad0 = pass, fail
+    local set = {}
+    local function tex(name) return { SetTexture = function(_, t) set[name] = t end, SetTexCoord = function() end,
+        SetVertexColor = function() end, SetAlpha = function() end } end
+    local entry = { StatusBar = { GetStatusBarTexture = function() return tex("bar") end, Background = tex("rowbg"),
+        BackgroundEdge = tex("edge"), GetRegions = function() return end }, GetRegions = function() return end }
+    local box = { ForEachFrame = function(_, f) f(entry) end, Update = function() end }
+    local win = CreateFrame("Frame")
+    win.MinimizeContainer = { Background = tex("bg") }
+    win.Header = tex("header")
+    win.GetScrollBox = function() return box end
+    DamageMeter = { ForEachSessionWindow = function(_, f) f(win) end, SetupSessionWindow = function() end }
+    ns.Debug = function(m) io.write(m, "\n") end
+    ns.SkinGameMeter()
+    eq("skin: window background flat", set.bg, "Interface\\Buttons\\WHITE8x8")
+    eq("skin: bar flat", set.bar, "Interface\\Buttons\\WHITE8x8")
+    eq("skin: no field written on the game's window", rawget(win, "freeLine"), nil)
+    io.write(string.format("0.3 skin: %d passed, %d failed\n", pass - ok0, fail - bad0))
+end
