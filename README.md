@@ -1,7 +1,7 @@
 <p align="center"><img src="curseforge/images/FreeThreat-logo-400.png" width="120" alt="Free Threat logo"></p>
 <h1 align="center">Free Threat</h1>
 <p align="center">A small threat meter: everyone's threat on your target, the line where you pull aggro, and a warning before you do.</p>
-<p align="center">version <b>0.2.0</b> · WoW Forever (1.60.1) · <code>/fthreat</code></p>
+<p align="center">version <b>0.3.0</b> · WoW Forever (1.60.1) · <code>/fthreat</code></p>
 
 
 Know who the mob will hit next.
