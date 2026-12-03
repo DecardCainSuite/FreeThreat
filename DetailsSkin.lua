@@ -37,6 +37,9 @@ local function SkinInstance(inst)
         -- size, font, fixed colour, left text in class colour, right text in class colour, left outline, right outline
         pcall(inst.SetBarTextSettings, inst, 12, "Arial Narrow", nil, false, false, true, true)
     end
+    -- title in the threat meter's font (Arial Narrow 13, not bold): Details!' title bar settings
+    -- (enabled, x, y, font, size, colour, side, shadow)
+    if inst.AttributeMenu then pcall(inst.AttributeMenu, inst, true, nil, nil, "Arial Narrow", 13, { 0.93, 0.937, 0.955, 1 }, nil, false) end
     -- background: Details!' own one is switched off and ours covers the title bar and the window, in one piece
     -- (03/12: with Details!' own background the title floated on the game world and the window stayed black)
     -- if inst.SetBackgroundColor then pcall(inst.SetBackgroundColor, inst, 0.070, 0.074, 0.085) end
