@@ -2,6 +2,10 @@
 
 Newest first. Each release's notes come from `CHANGELOG.md` at the time it was published.
 
+## Free Threat 0.3.1
+
+- **Details!** windows in the same look as the threat meter and the game's damage meter: dark flat background, orange line, flat bars in class colours, Arial Narrow. Set through Details!' own settings, on by default (option "Details! windows too", Damage meters page).
+
 ## Free Threat 0.3.0
 
 - **Options window**: a side list (what to show, warning, window, the game's damage meter, profiles), one column, every control aligned.
