@@ -2,6 +2,16 @@
 
 Newest first. Each release's notes come from `CHANGELOG.md` at the time it was published.
 
+## Free Threat 0.3.2
+
+- **Profiles under your full name**: names have a space on this server and the game gave the first name only, so two characters with the same first name (Decard Exe, Decard Cainn) shared their profile. Each character is now known by its full name and takes over the profile it had (its own copy when it was its old personal profile).
+- **Windows in combat**: the options window closes when a fight starts and opens again when it ends (open in a fight, it could not be closed and Escape only emptied it).
+- **Unlock all**: the threat meter's mover also opens and closes with Free Hub's "Unlock all frames" button (or /free unlock).
+
+## Free Threat 0.3.1
+
+- **Details!** windows in the same look as the threat meter and the game's damage meter: dark flat background, orange line, flat bars in class colours, Arial Narrow. Set through Details!' own settings, on by default (option "Details! windows too", Damage meters page).
+
 ## Free Threat 0.3.1
 
 - **Details!** windows in the same look as the threat meter and the game's damage meter: dark flat background, orange line, flat bars in class colours, Arial Narrow. Set through Details!' own settings, on by default (option "Details! windows too", Damage meters page).
