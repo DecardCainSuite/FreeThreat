@@ -3,7 +3,7 @@
 ## Notes: A small threat meter: everyone's threat on your target, the line where you pull aggro, a warning before you do. /fthreat
 ## Category: Combat
 ## Author: DecardCain
-## Version: 0.3.1
+## Version: 0.3.2
 ## X-Curse-Project-ID: 1847096
 ## IconTexture: Interface\AddOns\FreeThreat\Media\icon
 ## OptionalDeps: FreeHub, LibSharedMedia-3.0, SharedMediaAdditionalFonts
