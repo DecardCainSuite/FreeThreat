@@ -1,3 +1,7 @@
+## Free Threat 0.3.3
+
+- **Lighter when hidden**: the meter no longer runs its refresh timer every frame while its window is closed.
+
 ## Free Threat 0.3.2
 
 - **Profiles under your full name**: names have a space on this server and the game gave the first name only, so two characters with the same first name (Decard Exe, Decard Cainn) shared their profile. Each character is now known by its full name and takes over the profile it had (its own copy when it was its old personal profile).
