@@ -196,6 +196,8 @@ ns.Module("meter", function()
     end
     local driver = CreateFrame("Frame")
     driver:SetScript("OnUpdate", function(_, el)
+        -- Hidden and nothing to repaint: leave at once, no timer work every frame.
+        if not dirty and not win:IsShown() then acc = 0; return end
         acc = acc + el
         if acc < 0.2 then return end
         acc = 0
