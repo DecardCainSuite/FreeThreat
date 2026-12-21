@@ -8,7 +8,15 @@
 
 local ADDON, ns = ...
 
-local function Readable(v) return v ~= nil and not ns.IsSecret(v) end
+-- secret values are tested first: comparing one with nil (or with anything) is an error in Forever
+local function Readable(v) return not ns.IsSecret(v) and v ~= nil end
+local function Missing(v) return not ns.IsSecret(v) and v == nil end
+-- a plain number we may do maths on, or nil; a secret value is never read
+local function Plain(v)
+    if ns.IsSecret(v) or type(v) ~= "number" then return nil end
+    return v
+end
+ns.Plain = Plain
 
 local RAID, RAIDPET, PARTY, PARTYPET = {}, {}, {}, {}
 local OWNER = { pet = "player" }
@@ -28,35 +36,47 @@ function ns.ClassOf(unit)
 end
 
 -- pure: entries -> sorted list with the pull line added; returns list, my entry
--- entry: { unit, name, raw, scaled, tanking, isPet, own }
+-- entry: { unit, name, raw, scaled, tanking, isPet, own, secret }
+-- A secret raw/scaled value (the game hides it) keeps its row: it is never read here, so its percent and its
+-- pull line are left out, and the row sorts after the readable ones, in the game's order.
 function ns.Build(entries, withPull)
     local list, me, tankRaw = {}, nil, nil
     for i, e in ipairs(entries) do
         e.order = i
-        if e.tanking then e.pct = 100; tankRaw = e.raw end
+        if e.tanking then e.pct = 100; tankRaw = Plain(e.raw) end
         list[#list + 1] = e
         if e.own then me = e end
     end
     for _, e in ipairs(list) do
-        if not e.tanking then e.pct = (tankRaw and tankRaw > 0) and (e.raw * 100 / tankRaw) or nil end
+        if not e.tanking then
+            local raw = Plain(e.raw)
+            e.pct = (raw and tankRaw and tankRaw > 0) and (raw * 100 / tankRaw) or nil
+        end
     end
-    if withPull and me and not me.tanking and me.scaled and me.scaled > 0 then
-        local raw = me.raw * 100 / me.scaled
-        list[#list + 1] = { pull = true, name = "Pull aggro", raw = raw, pct = (tankRaw and tankRaw > 0) and raw * 100 / tankRaw or nil, order = math.huge }
+    if withPull and me and not me.tanking then
+        local raw, scaled = Plain(me.raw), Plain(me.scaled)
+        if raw and scaled and scaled > 0 then
+            local pull = raw * 100 / scaled
+            list[#list + 1] = { pull = true, name = "Pull aggro", raw = pull, pct = (tankRaw and tankRaw > 0) and pull * 100 / tankRaw or nil, order = math.huge }
+        end
     end
-    table.sort(list, function(a, b) if a.raw ~= b.raw then return a.raw > b.raw end return a.order < b.order end)
+    local function key(e) return Plain(e.raw) or -1 end
+    table.sort(list, function(a, b) local ka, kb = key(a), key(b); if ka ~= kb then return ka > kb end return a.order < b.order end)
     return list, me
 end
 
 local function Add(out, unit, mob, isPet, own)
     if not UnitExists(unit) then return end
     local tanking, _, scaled, _, raw = UnitDetailedThreatSituation(unit, mob)
-    if not (Readable(raw) and Readable(scaled) and Readable(tanking)) or raw <= 0 then return end
+    -- no threat entry at all, or a tank flag we cannot read: nothing to show
+    if Missing(raw) or Missing(scaled) or not Readable(tanking) then return end
+    local secret = ns.IsSecret(raw) or ns.IsSecret(scaled)
+    if not secret and raw <= 0 then return end
     local name = UnitName(unit)
     if not Readable(name) then name = "?" end
     out[#out + 1] = { unit = unit, name = name, raw = raw, scaled = scaled, tanking = tanking and true or false, isPet = isPet,
                       own = own or (not isPet and not ns.IsSecret(UnitIsUnit(unit, "player")) and UnitIsUnit(unit, "player")) or false,
-                      class = ns.ClassOf(unit) }
+                      class = ns.ClassOf(unit), secret = secret }
 end
 
 -- the group's threat on the tracked mob: list (sorted, pull line included), me, mob name

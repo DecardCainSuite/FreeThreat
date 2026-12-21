@@ -1,3 +1,8 @@
+## Unreleased
+
+- **Hidden values keep their row**: when the game hides a player's threat value, the row stays in the meter (sorted last, without a percentage) instead of disappearing. The meter does no maths on a hidden value.
+- **Lighter damage meter skin**: the game's meter is re-skinned on a timer after its own refresh, and textures, colours and fonts are only written when they differ.
+
 ## Free Threat 0.3.3
 
 - **Lighter when hidden**: the meter no longer runs its refresh timer every frame while its window is closed.

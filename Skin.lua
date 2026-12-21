@@ -11,6 +11,8 @@ local FLAT = "Interface\\Buttons\\WHITE8x8"
 
 local done = setmetatable({}, { __mode = "k" })
 local lines = setmetatable({}, { __mode = "k" })   -- our orange lines, kept here: no field written on the game's frames
+local sized = setmetatable({}, { __mode = "k" })   -- fontstring -> size already set by us
+local pending = setmetatable({}, { __mode = "k" }) -- scroll box -> a row pass is queued
 local function T(x) return type(x) == "table" and x or nil end
 
 local function On()
@@ -18,17 +20,32 @@ local function On()
     return ok and type(p) == "table" and p.skinMeter ~= false
 end
 
+-- write only what differs: the game refreshes rows often, and each write costs; a read that fails writes as before
+local function Same(a, b) return a == b end
 local function Flat(tex, r, g, b, a)
     if type(tex) ~= "table" or not tex.SetTexture then return end
     pcall(function()
-        tex:SetTexture(FLAT)
-        tex:SetTexCoord(0, 1, 0, 1)
-        tex:SetVertexColor(r, g, b, a)
+        local cur = tex.GetTexture and tex:GetTexture()
+        if not Same(cur, FLAT) then
+            tex:SetTexture(FLAT)
+            tex:SetTexCoord(0, 1, 0, 1)
+        end
+        local cr, cg, cb, ca = tex.GetVertexColor and tex:GetVertexColor()
+        if not (Same(cr, r) and Same(cg, g) and Same(cb, b) and Same(ca, a)) then tex:SetVertexColor(r, g, b, a) end
+    end)
+end
+
+local function FlatBar(t)
+    pcall(function()
+        if not Same(t.GetTexture and t:GetTexture(), FLAT) then t:SetTexture(FLAT) end
     end)
 end
 
 local function Font(fs, size)
-    if type(fs) == "table" and fs.SetFont and fs.GetFont then pcall(UI.SetFont, fs, size or 12, "OUTLINE") end
+    if not (type(fs) == "table" and fs.SetFont and fs.GetFont) then return end
+    size = size or 12
+    if sized[fs] == size then return end   -- already set at this size: the game's rows are reused, not rebuilt
+    if pcall(UI.SetFont, fs, size, "OUTLINE") then sized[fs] = size end
 end
 
 -- every text of a frame (not its children)
@@ -45,7 +62,7 @@ local function SkinEntry(entry)
     local bar = T(entry.StatusBar)
     if bar then
         local t = bar.GetStatusBarTexture and bar:GetStatusBarTexture()
-        if t then pcall(t.SetTexture, t, FLAT) end              -- the class colour the game gives stays
+        if t then FlatBar(t) end                                -- the class colour the game gives stays
         if T(bar.Background) then Flat(bar.Background, 1, 1, 1, 0.04) end
         if T(bar.BackgroundEdge) then pcall(bar.BackgroundEdge.SetAlpha, bar.BackgroundEdge, 0) end
         Texts(bar, 12)
@@ -62,7 +79,15 @@ local function SkinList(win)
     local box = type(win.GetScrollBox) == "function" and win:GetScrollBox() or nil
     if box and not done[box] then
         done[box] = true
-        hooksecurefunc(box, "Update", function(self) if On() then SkinRows(self) end end)
+        -- the row pass runs on a timer, out of the game's own call stack (no taint on its frames); one pass is queued at a time
+        hooksecurefunc(box, "Update", function(self)
+            if pending[self] then return end
+            pending[self] = true
+            C_Timer.After(0, function()
+                pending[self] = nil
+                if On() then ns.Safe("skin.rows", SkinRows, self) end
+            end)
+        end)
     end
     SkinRows(box)
 end
@@ -102,7 +127,11 @@ local function SkinWindow(win)
         done[win] = true
         if type(win.ShowLocalPlayerEntry) == "function" then
             hooksecurefunc(win, "ShowLocalPlayerEntry", function(self)
-                if On() and self.MinimizeContainer then SkinEntry(self.MinimizeContainer.LocalPlayerEntry) end
+                C_Timer.After(0, function()
+                    ns.Safe("skin.entry", function()
+                        if On() and self.MinimizeContainer then SkinEntry(self.MinimizeContainer.LocalPlayerEntry) end
+                    end)
+                end)
             end)
         end
     end
@@ -120,7 +149,9 @@ local function Hook()
     local M = _G.DamageMeter
     if hookedMeter or not (M and M.SetupSessionWindow) then return end
     hookedMeter = true
-    hooksecurefunc(M, "SetupSessionWindow", function() ns.SkinGameMeter() end)
+    hooksecurefunc(M, "SetupSessionWindow", function()
+        C_Timer.After(0, function() ns.Safe("skin.setup", ns.SkinGameMeter) end)
+    end)
     ns.SkinGameMeter()
 end
 

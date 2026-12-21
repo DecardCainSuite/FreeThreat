@@ -60,11 +60,13 @@ local function Paint(list, me, mobName)
     local n = math.min(#list, maxRows)
     win:SetSize(w, fixed > 0 and fixed or (24 + math.max(1, n) * (rh + 1) + 4))
     local extra = ""
-    if me and P().tps then
+    -- plain numbers only: a secret value is shown as it is, never read or compared here
+    local myRaw, myScaled = me and ns.Plain(me.raw), me and ns.Plain(me.scaled)
+    if me and myRaw and P().tps then
         local now = GetTime()
         local h = history[me.unit or "player"] or {}
         history[me.unit or "player"] = h
-        if not h[#h] or h[#h][2] ~= me.raw then h[#h + 1] = { now, me.raw } end
+        if not h[#h] or h[#h][2] ~= myRaw then h[#h + 1] = { now, myRaw } end
         while #h > 40 do table.remove(h, 1) end
         local tps = ns.TPS(h, now, 5)
         if tps then extra = extra .. "  |cff9a9fb0" .. ns.Short(tps) .. "/s|r" end
@@ -74,35 +76,47 @@ local function Paint(list, me, mobName)
         if s and s.pct then extra = extra .. "  |cffffd25a2nd " .. math.floor(s.pct + 0.5) .. "%|r" end
     end
     win.title:SetText((mobName and ("Threat  |cff9a9fb0" .. mobName .. "|r") or "Threat") .. extra)
-    local top = list[1] and list[1].raw or 1
+    -- the top threat among the readable values (the list is sorted, but a secret row has no number to sort by)
+    local top = 0
+    for _, e in ipairs(list) do local v = ns.Plain(e.raw); if v and v > top then top = v end end
     for i = 1, n do
         local e, r = list[i], Row(i)
         r:SetSize(w - 8, rh); r:ClearAllPoints(); r:SetPoint("TOPLEFT", 4, -24 - (i - 1) * (rh + 1))
-        local frac = top > 0 and math.min(1, e.raw / top) or 0
-        r.fill:SetWidth(math.max(1, (w - 8) * frac))
+        local raw = ns.Plain(e.raw)
+        -- a secret value has no share we may compute: the bar is drawn full but faint, so it does not read as a share
+        local frac
+        if raw then frac = top > 0 and math.min(1, raw / top) or 0 end
+        local known = frac ~= nil and 1 or 0.4
+        r.fill:SetWidth(math.max(1, (w - 8) * (frac or 1)))
         if e.pull then
             r.fill:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 0.35); r.edge:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 1)
             r.name:SetText("|cffff8a3dPull aggro|r")
         else
             local c = e.class and RAID_CLASS_COLORS[e.class] or { r = 0.6, g = 0.6, b = 0.6 }
-            r.fill:SetColorTexture(c.r, c.g, c.b, e.isPet and 0.35 or 0.6)
+            r.fill:SetColorTexture(c.r, c.g, c.b, (e.isPet and 0.35 or 0.6) * known)
             r.edge:SetColorTexture(1, 1, 1, e.own and 0.9 or 0)
             local nm = (e.name or "?"):match("^([^%-]+)") or e.name
             r.name:SetText((e.tanking and "|cffffd25a» |r" or "") .. nm .. (e.isPet and " |cff9a9fb0(pet)|r" or ""))
         end
-        r.value:SetText((e.pct and string.format("%d%%", math.floor(e.pct + 0.5)) or "") .. "  |cff9a9fb0" .. ns.Short(e.raw) .. "|r")
+        if raw then
+            r.value:SetText((e.pct and string.format("%d%%", math.floor(e.pct + 0.5)) or "") .. "  |cff9a9fb0" .. ns.Short(raw) .. "|r")
+        else
+            -- the secret value goes to the text whole (no concatenation, no formatting); an error is logged once
+            local ok, err = pcall(r.value.SetText, r.value, e.raw)
+            if not ok then ns.LogError("meter.secret", err) end
+        end
         r:Show()
     end
     for i = n + 1, #rows do rows[i]:Hide() end
-    -- warning
-    local over = me and not me.tanking and me.scaled and me.scaled >= (tonumber(p.warnAt) or 90)
+    -- warning (readable values only)
+    local over = me and not me.tanking and myScaled and myScaled >= (tonumber(p.warnAt) or 90)
     if over and p.warn then
         win.title:SetTextColor(1, 0.42, 0.38)
         if not warned and p.warnSound and PlaySound and SOUNDKIT then pcall(PlaySound, SOUNDKIT.RAID_WARNING or 8959, "Master") end
         warned = true
     else
         win.title:SetTextColor(unpack(C.text))
-        if not me or (me.scaled or 0) < (tonumber(p.warnAt) or 90) - 10 then warned = false end
+        if not me or (myScaled or 0) < (tonumber(p.warnAt) or 90) - 10 then warned = false end
     end
 end
 
