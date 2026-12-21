@@ -25,12 +25,27 @@ eq("me", me and me.name, "Decard"); eq("my pct", list[3].pct, 80)
 UnitCanAttack = function(_, u) return u == "targettarget" end
 UnitExists = function(u) return u == "target" or u == "targettarget" or u == "player" end
 eq("mob through target", ns.Mob("target"), "targettarget")
--- secret threat value skipped
+-- secret threat value: the row stays (value unread, sorted last), no percent, no pull line
 UnitCanAttack = function(_, u) return u == "target" end
 UnitExists = function(u) return u == "target" or u == "player" or u == "party1" end
 THREAT.player = { false, 2, SECRET, 70, 8000 }
 local l2 = ns.Collect()
-eq("secret skipped", #l2, 1)
+eq("secret row kept", #l2, 2)
+eq("readable row first", l2[1].name, "Megas Magisos")
+eq("secret row last", l2[2].name, "Decard"); eq("secret flagged", l2[2].secret, true)
+eq("percent from the readable raw value", l2[2].pct, 80)
+-- the meter paints it without any maths on the secret value
+ns.UpdateMeter()
+eq("secret paint: no error", #(FreeThreatDB.errors or {}), 0)
+-- raw itself secret: no percent, no pull line, the row still shows
+THREAT.player = { false, 2, 80, 70, SECRET }
+local l3 = ns.Collect()
+eq("secret raw kept", #l3, 2)
+eq("secret raw: no percent", l3[2].pct, nil)
+eq("secret raw: pull line left out", #l3, 2)
+ns.UpdateMeter()
+eq("secret raw paint: no error", #(FreeThreatDB.errors or {}), 0)
+THREAT.player = { false, 2, 80, 70, 8000 }
 eq("short", ns.Short(12400), "12.4k")
 ns.ToggleTest()
 eq("test shows", FreeThreatMeter._shown, true)
