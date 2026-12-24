@@ -12,9 +12,11 @@
 
 1. `images/fthreat_1.png` — **Free Threat** — Know who the mob will hit next.
 2. `images/fthreat_2.png` — **The line you must not cross** — The orange line is where you take aggro, with the game's own melee and ranged rules.
-3. `images/fthreat_3.png` — **Placed in a second** — /fthreat test shows sample rows: drag the meter by its title, then lock it.
+3. `images/fthreat_3.png` — **For tanks too** — While you hold the mob, the title says how close the second is.
+4. `images/fthreat_4.png` — **What you want to see** — In a group, always or never, on your target or your focus.
+5. `images/fthreat_5.png` — **Placed in a second** — `/fthreat test` shows sample rows: move the meter on a grid, then lock it.
 
-The slides have dashed frames waiting for screenshots: see `curseforge/shots/README.md`, then run `python3 curseforge/build_gallery.py` from the repo root.
+The pictures are drawn outside the game by running the addon's own code, with the game's icons and made-up characters: see `curseforge/shots/README.md`.
 
 ---
 

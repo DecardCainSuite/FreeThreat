@@ -1,10 +1,16 @@
 { "addon": "FreeThreat", "name": "Free Threat", "prefix": "fthreat", "slides": [
-  { "text": "Know who the mob will hit next.",
-    "bullets": ["Everyone's threat on your target", "The **pull aggro** line", "A warning before you pull"],
-    "shots": [ { "id": "hero", "what": "The meter during a dungeon pull", "tag": "In a dungeon" } ] },
+  { "title": "Free Threat", "text": "Know who the mob will hit next.",
+    "bullets": ["Everyone's threat on your target, pets included", "**»** marks who holds aggro, a white edge marks your own row", "Your threat per second in the title", "The **pull aggro** line"],
+    "shots": [ { "id": "meter", "what": "The meter in a group", "max": 6 } ] },
   { "title": "The line you must not cross", "text": "The orange line is where you take aggro, with the game's own melee and ranged rules.",
     "bullets": ["Red title and a sound at 90% of it (your choice)", "Not while you tank", "Healers see the mob their target fights"],
-    "shots": [ { "id": "warning", "what": "The meter with the red title, your bar close to the orange line", "tag": "Warning" } ] },
-  { "title": "Placed in a second", "text": "`/fthreat test` shows sample rows: drag the meter by its title, then lock it.",
-    "bullets": ["Rows, width and row height", "In a group, always or never"],
-    "shots": [ { "id": "options", "what": "The Free Threat options page with the test rows on screen" } ] } ] }
+    "shots": [ { "id": "warning", "what": "The meter with the red title", "max": 6 } ] },
+  { "title": "For tanks too", "text": "While you hold the mob, the title says how close the second is.",
+    "bullets": ["`2nd 85%`: 85% of your threat", "On your target or your focus", "Hidden when there is nothing to show"],
+    "shots": [ { "id": "tank", "what": "The meter while tanking", "max": 6 } ] },
+  { "title": "What you want to see", "text": "In a group, always or never, on your target or your focus.",
+    "bullets": ["Pets, pull line, threat per second: each one can be turned off", "Can give the game's damage meter and Details! the same look"],
+    "shots": [ { "id": "options", "what": "The options window" } ] },
+  { "title": "Placed in a second", "text": "`/fthreat test` shows sample rows: move the meter on a grid, then lock it.",
+    "bullets": ["Rows, width and row height", "Moves with the game's Edit Mode too", "Profiles per character"],
+    "shots": [ { "id": "window", "what": "The window page" } ] } ] }
