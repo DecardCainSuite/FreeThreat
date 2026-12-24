@@ -29,5 +29,7 @@ Know who the mob will hit next.
 - A **warning** (red title and a sound) when your threat reaches 90% of that line (your choice), not while you tank.
 - Follows your target or your focus. With a friendly target (a healer on the tank) it shows the mob your target fights.
 - Shown in a group, always or never; hidden when there is nothing to show. `/fthreat test` shows sample rows so you can place it.
+- When the game hides a player's threat, the row stays in the meter, without a percentage.
+- The game's damage meter and **Details!** windows can take the same look.
 
 Part of the **Free suite**: options open in Free Hub when it is installed.
