@@ -1,3 +1,7 @@
+## Free Threat 0.3.5
+
+- **Narrower options**: rows, tabs and the side list are tighter, so the options fit in a much smaller Free Hub window.
+
 ## Free Threat 0.3.4
 
 - **Hidden values keep their row**: when the game hides a player's threat value, the row stays in the meter (sorted last, without a percentage) instead of disappearing. The meter does no maths on a hidden value.
