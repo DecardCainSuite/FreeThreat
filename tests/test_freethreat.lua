@@ -90,5 +90,18 @@ do
     eq("skin: window background flat", set.bg, "Interface\\Buttons\\WHITE8x8")
     eq("skin: bar flat", set.bar, "Interface\\Buttons\\WHITE8x8")
     eq("skin: no field written on the game's window", rawget(win, "freeLine"), nil)
+    -- a second pass writes nothing when nothing changed, and writes again when the game changed something.
+    -- like the client: GetTexture gives a file id, colours come back rounded
+    local n, id, col = { tex = 0, col = 0 }, nil, { 1, 1, 1, 1 }
+    local bg = { SetTexture = function() n.tex = n.tex + 1; id = 130871 end, GetTexture = function() return id end, SetTexCoord = function() end,
+        SetVertexColor = function(_, r, g, b, a) n.col = n.col + 1; col = { r + 1e-7, g, b, a - 1e-7 } end,
+        GetVertexColor = function() return unpack(col) end }
+    entry.StatusBar.Background = bg
+    ns.SkinGameMeter(); eq("skin: first pass writes", n.tex .. "/" .. n.col, "1/1")
+    ns.SkinGameMeter(); eq("skin: second pass writes nothing", n.tex .. "/" .. n.col, "1/1")
+    col = { 1, 0, 0, 1 }; id = 5
+    ns.SkinGameMeter(); eq("skin: written again after the game's change", n.tex .. "/" .. n.col, "2/2")
+    bg.GetVertexColor = function() error("secret") end
+    ns.SkinGameMeter(); eq("skin: unreadable colour is written", n.col, 3)
     io.write(string.format("0.3 skin: %d passed, %d failed\n", pass - ok0, fail - bad0))
 end

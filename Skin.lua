@@ -20,25 +20,34 @@ local function On()
     return ok and type(p) == "table" and p.skinMeter ~= false
 end
 
--- write only what differs: the game refreshes rows often, and each write costs; a read that fails writes as before
-local function Same(a, b) return a == b end
-local function Flat(tex, r, g, b, a)
-    if type(tex) ~= "table" or not tex.SetTexture then return end
-    pcall(function()
-        local cur = tex.GetTexture and tex:GetTexture()
-        if not Same(cur, FLAT) then
-            tex:SetTexture(FLAT)
-            tex:SetTexCoord(0, 1, 0, 1)
-        end
-        local cr, cg, cb, ca = tex.GetVertexColor and tex:GetVertexColor()
-        if not (Same(cr, r) and Same(cg, g) and Same(cb, b) and Same(ca, a)) then tex:SetVertexColor(r, g, b, a) end
-    end)
+-- write only what differs: the game refreshes rows often, and each write costs. A value that cannot be read or
+-- compared (hidden by the game) counts as different, so it is written as before.
+local flatId = setmetatable({}, { __mode = "k" })  -- texture -> what GetTexture gives once FLAT is set (a path or a file id)
+local function Near(a, b) return math.abs(a - b) < 0.002 end   -- the game stores colours with less precision than Lua
+
+local function IsFlat(tex)
+    local cur = tex:GetTexture()
+    return cur ~= nil and cur == flatId[tex]
+end
+local function IsColour(tex, r, g, b, a)
+    local cr, cg, cb, ca = tex:GetVertexColor()
+    return Near(cr, r) and Near(cg, g) and Near(cb, b) and Near(ca, a)
 end
 
-local function FlatBar(t)
-    pcall(function()
-        if not Same(t.GetTexture and t:GetTexture(), FLAT) then t:SetTexture(FLAT) end
-    end)
+local function FlatBar(tex)
+    local ok, same = pcall(IsFlat, tex)
+    if ok and same then return false end
+    if not pcall(tex.SetTexture, tex, FLAT) then return false end
+    local read, id = pcall(function() return tex:GetTexture() end)
+    if read and not ns.IsSecret(id) then flatId[tex] = id end
+    return true
+end
+
+local function Flat(tex, r, g, b, a)
+    if type(tex) ~= "table" or not tex.SetTexture then return end
+    if FlatBar(tex) then pcall(tex.SetTexCoord, tex, 0, 1, 0, 1) end
+    local ok, same = pcall(IsColour, tex, r, g, b, a)
+    if not (ok and same) then pcall(tex.SetVertexColor, tex, r, g, b, a) end
 end
 
 local function Font(fs, size)
