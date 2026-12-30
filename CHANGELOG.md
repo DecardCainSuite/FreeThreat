@@ -1,3 +1,7 @@
+## Free Threat 0.3.6
+
+- **Damage meter skin**: the game's meter is re-skinned only where something differs, so a repeated pass writes nothing new.
+
 ## Free Threat 0.3.5
 
 - **Narrower options**: rows, tabs and the side list are tighter, so the options fit in a much smaller Free Hub window.
