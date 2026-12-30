@@ -1,6 +1,7 @@
 ## Free Threat 0.3.6
 
 - **Damage meter skin**: the game's meter is re-skinned only where something differs, so a repeated pass writes nothing new.
+- **Drop-down lists in Free Hub**: clicking a line of an open list works again.
 
 ## Free Threat 0.3.5
 
