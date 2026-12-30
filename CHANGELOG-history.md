@@ -2,6 +2,11 @@
 
 Newest first. Each release's notes come from `CHANGELOG.md` at the time it was published.
 
+## Free Threat 0.3.6
+
+- **Damage meter skin**: the game's meter is re-skinned only where something differs, so a repeated pass writes nothing new.
+- **Drop-down lists in Free Hub**: clicking a line of an open list works again.
+
 ## Free Threat 0.3.5
 
 - **Narrower options**: rows, tabs and the side list are tighter, so the options fit in a much smaller Free Hub window.
