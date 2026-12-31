@@ -24,14 +24,53 @@ The pictures are drawn outside the game by running the addon's own code, with th
 
 # Free Threat
 
-Know who the mob will hit next.
+Who will the mob hit next? One bar per player, and an orange line where you take aggro.
 
-- One bar per group member, in class colour (pets dimmed), with their share of the tank's threat. Your row is outlined; » marks who holds aggro.
-- The **pull aggro line** in orange: where you take aggro, with the game's own melee and ranged rules.
-- A **warning** (red title and a sound) when your threat reaches 90% of that line (your choice), not while you tank.
-- Follows your target or your focus. With a friendly target (a healer on the tank) it shows the mob your target fights.
-- Shown in a group, always or never; hidden when there is nothing to show. `/fthreat test` shows sample rows so you can place it.
-- When the game hides a player's threat, the row stays in the meter, without a percentage.
-- The game's damage meter and **Details!** windows can take the same look.
+![The meter, then the warning when you get close to the line](https://raw.githubusercontent.com/DecardCainSuite/FreeThreat/main/curseforge/page/warning.gif)
 
-Part of the **Free suite**: options open in Free Hub when it is installed.
+## Before you pull it
+
+When you reach 90% of that line, the title turns red and you hear a sound. That leaves you time to stop, vanish or feign. The number is yours to set, and the sound can be turned off.
+
+The line follows the game's own rules, which are not the same in melee and at range, so you don't have to remember them.
+
+## If you are the tank
+
+The title shows how close the second player is. The higher it gets, the sooner you need to do something.
+
+![The meter while tanking, the second player at 85%](https://raw.githubusercontent.com/DecardCainSuite/FreeThreat/main/curseforge/page/tank.webp)
+
+## If you heal
+
+Keep the tank targeted: the meter then shows the mob your tank is fighting. It can also follow your focus instead of your target.
+
+It only appears in a group, and hides when there is nothing to show. Pets have their own bars, a bit darker. `/fthreat test` fills it with sample rows, so you can place it before the raid.
+
+If you use Details! or the game's damage meter, they take the same look by default. You can turn that off in `/fthreat`.
+
+## What's new
+
+**0.3.6**
+
+- Less work to keep the damage meter's look
+
+**0.3.4**
+
+- When the game hides a player's threat, their row stays, without a percentage
+
+**0.3.1**
+
+- Details! windows can take the same look
+
+---
+
+Found a bug, or something missing? Tell me in the comments or on [GitHub](https://github.com/DecardCainSuite/FreeThreat/issues).
+
+Most windows on this page are drawn from the addon's own code, with sample data.
+
+
+## Support my work
+
+I make these addons on my own and they are free. If they are useful to you and you want to help, thank you!
+
+[![Ko-fi](https://raw.githubusercontent.com/DecardCainSuite/FreeHub/main/curseforge/page/kofi.png)](https://ko-fi.com/decardcain)[![PayPal](https://raw.githubusercontent.com/DecardCainSuite/FreeHub/main/curseforge/page/paypal.png)](https://paypal.me/flocautank)
