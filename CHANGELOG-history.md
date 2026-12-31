@@ -2,6 +2,10 @@
 
 Newest first. Each release's notes come from `CHANGELOG.md` at the time it was published.
 
+## Free Threat 0.3.7
+
+- **New icon**: the whole Free suite has new icons, one object per addon in the same colours, easier to tell apart in the AddOns list and in Free Hub.
+
 ## Free Threat 0.3.6
 
 - **Damage meter skin**: the game's meter is re-skinned only where something differs, so a repeated pass writes nothing new.
